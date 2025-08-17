@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>{{ client_name }} Invoice-New King Foam Palace-{{date}}</title>
+  <style>
+    @page { size: A4; margin: 12mm; }
+    body{ font-family: Arial, sans-serif; margin:0; color:#b00000; }
+    .page {
+    width:210mm; 
+    min-height:297mm; 
+    margin:0 auto; 
+    border:4px solid #b00000;        /* inner border */
+    outline: 2px double #b00000;     /* outer double border */
+    outline-offset: -8px;            /* controls spacing between borders */
+    padding:18mm;                    /* increased padding for space inside */
+    box-sizing:border-box; 
+    display:flex; 
+    flex-direction:column;
+    }
+
+
+    .header{ 
+    text-align:center; 
+    border-bottom:2px solid #b00000; 
+    padding-bottom:6px; 
+    margin-bottom:14px; 
+    }
+
+    .header h1{ 
+    margin:0; 
+    font-size:42px;   
+    font-weight:bold; 
+    }
+
+    .header h2{ 
+    margin:2px 0; 
+    font-size:20px;   
+    font-weight:600; 
+    letter-spacing:1px; 
+    }
+
+    .header p{ 
+    margin:12px 0 2px 0;
+    font-size:12px; 
+    margin-bottom:5px;
+    }
+
+    .meta{ display:flex; justify-content:space-between; font-size:14px; margin-bottom:10px; margin-top:10px;}
+    .meta div{ border:1px solid #b00000; padding:4px 6px; width:48%; }
+    table{ width:100%; border-collapse: collapse; font-size:14px; flex-grow:1; }
+    th, td{ border:1px solid #b00000; padding:6px; vertical-align:top; }
+    th{ text-align:center; font-weight:bold; }
+    tbody td{ border-top:none; border-bottom:none; }
+    tbody tr:last-child td{ border-bottom:1px solid #b00000; }
+    .total-row td{ font-weight:bold; }
+    .notes{ font-size:11px; margin-top:6px; }
+    .footer{ margin-top:12px; display:flex; justify-content:space-between; font-size:11px;
+             border-top:1px solid #b00000; padding-top:6px; }
+    .right{text-align:right;}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <h1>NEW KING FOAM PALACE</h1>
+      <h2>LINING &amp; LABOUR WORK</h2>
+      <p><b>11, NAVKAR COMPLEX, NR. SHREYAS CROSSING, AMBAVADI, AHMEDABAD. +91 9825342298</b></p>
+    </div>
+
+    <div class="meta">
+    <div>M/s. <b>{{ client_name }}</b></div>
+    <div>
+        Bill No.: <b>{{ bill_no }}</b><br/>
+        Date: <b>{{ date }}</b>
+    </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:6%">NO.</th>
+          <th>Description</th>
+          <th style="width:10%">QTY ft.</th>
+          <th style="width:14%">RATE</th>
+          <th style="width:16%">Amount</th>
+        </tr>
+      </thead>
+<tbody>
+  {% for item in items %}
+    {% if item.subitems is defined %}
+      <!-- Nested parent item -->
+      <tr>
+        <td style="text-align:center; font-weight:bold">{{ loop.index }}</td>
+        <td style="font-weight:bold; text-decoration:underline">{{ item.desc }}</td>
+        <td></td><td></td>
+        <td style="text-align:right; font-weight:bold">{{ item.item_total }}</td>
+      </tr>
+      {% for sub in item.subitems %}
+      <tr>
+        <td></td>
+        <td>- {{ sub.desc }}</td>
+        <td style="text-align:center">{{ sub.qty }}</td>
+        <td style="text-align:right">{{ sub.rate }}</td>
+        <td style="text-align:right">{{ sub.amount }}</td>
+      </tr>
+      {% endfor %}
+    {% else %}
+      <!-- Flat simple item -->
+      <tr>
+        <td style="text-align:center">{{ loop.index }}</td>
+        <td>{{ item.desc }}</td>
+        <td style="text-align:center">{{ item.qty }}</td>
+        <td style="text-align:right">{{ item.rate }}</td>
+        <td style="text-align:right">{{ item.amount }}</td>
+      </tr>
+    {% endif %}
+  {% endfor %}
+</tbody>
+
+      <tfoot>
+        <tr class="total-row">
+          <td colspan="4" class="right">TOTAL</td>
+          <td style="text-align:right">{{ total }}</td>
+        </tr>
+        {% if discount %}
+        <tr>
+          <td colspan="4" class="right">Discount ({{ discount }}%)</td>
+          <td style="text-align:right">-{{ discount_value }}</td>
+        </tr>
+        <tr class="total-row">
+          <td colspan="4" class="right">Final Amount</td>
+          <td style="text-align:right">{{ final_total }}</td>
+        </tr>
+        {% endif %}
+      </tfoot>
+    </table>
+
+    <div class="notes">
+      
+      <p>There will be an additional charge for delivery<br/>
+         Extra Charges for GST bill</p>
+      <p><i>*Subject to Ahmedabad Jurisdiction</i></p>
+    </div>
+
+    <div class="footer">
+      <div>E. &amp; O.E.</div>
+      <div class="right">
+        FOR, KISHORBHAI N. GHATALIYA<br/>
+        Mobile No : <b>9825342298</b> 
+      </div>
+    </div>
+  </div>
+</body>
+</html>
